@@ -86,9 +86,14 @@ const result = await crovver.createTenant({
   externalUserId: "user-456",
   ownerEmail: "admin@acme.com",
   ownerName: "John Doe",
+  ownerPhone: "+14155550123", // optional, with country code
+  description: "Wholesale customer", // optional
+  countryCode: "US", // optional
 });
 console.log("Tenant ID:", result.tenant.id);
 ```
+
+`ownerEmail`, `ownerPhone`, `description` and `countryCode` are all optional: a customer may have an email, a phone, both or neither. A phone needs its country code (it is stored as E.164); one already used by another customer in your organization is refused with `409 PHONE_IN_USE`.
 
 Omit `externalTenantId` for an individual (D2C) customer: the tenant is then keyed on `externalUserId`.
 

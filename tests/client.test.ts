@@ -107,6 +107,33 @@ describe("CrovverClient", () => {
     });
   });
 
+  describe("createTenant contact fields", () => {
+    it("sends ownerPhone, description and countryCode as given, with no email, and returns them", async () => {
+      const tenant = { id: "t-1", phone: "+14155550123", description: "Wholesale", countryCode: "US" };
+      const http = mockInstance({ tenant, owner: { id: "o-1" }, message: "Tenant created successfully" });
+      const client = new CrovverClient({ apiKey: "sk_test" });
+
+      const result = await client.createTenant({
+        externalTenantId: "m-1",
+        name: "Stamp Shop",
+        externalUserId: "u-1",
+        ownerPhone: "+1 415-555-0123",
+        description: "Wholesale",
+        countryCode: "us",
+      });
+
+      expect(http.post).toHaveBeenCalledWith("/api/public/tenants", {
+        externalTenantId: "m-1",
+        name: "Stamp Shop",
+        externalUserId: "u-1",
+        ownerPhone: "+1 415-555-0123",
+        description: "Wholesale",
+        countryCode: "us",
+      });
+      expect(result.tenant).toMatchObject({ phone: "+14155550123", description: "Wholesale", countryCode: "US" });
+    });
+  });
+
   describe("capacity.remove", () => {
     it("posts the tenant and the user, and returns the vacant capacity", async () => {
       const removed = {

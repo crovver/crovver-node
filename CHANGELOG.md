@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-02
+
+### Added
+
+- `CreateTenantRequest.ownerPhone`: create a customer with a phone number (with country code), with or without an email. Needs a Crovver server with migration 066; an older server ignores it.
+- `CreateTenantRequest.description` and `CreateTenantRequest.countryCode`, both optional: set the rest of what the dashboard's customer page shows.
+- `Tenant.phone`, `Tenant.description` and `Tenant.countryCode`, returned by `createTenant`, `getTenant` and `listTenants`.
+
 ## [2.0.0] - Unreleased
 
 The SDK for the revamped Crovver server. Release only after that server release: an older server

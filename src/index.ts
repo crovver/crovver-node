@@ -119,6 +119,16 @@ export interface CreateTenantRequest {
   ownerEmail?: string;
   /** Owner's name (optional) */
   ownerName?: string;
+  /**
+   * The customer's phone number, with its country code, e.g. "+14155550123" (optional). Spaces, dashes, dots and
+   * brackets are fine; Crovver stores it as E.164. A customer may have an email, a phone, both or neither. A number
+   * another customer in your organization already has is refused with 409 `PHONE_IN_USE`. Stored only: no SMS is sent.
+   */
+  ownerPhone?: string;
+  /** Free text shown on the customer's page in the Crovver dashboard, up to 2000 characters (optional). */
+  description?: string;
+  /** The customer's country, ISO 3166-1 alpha-2, e.g. "US" (optional; stored upper-case). */
+  countryCode?: string;
   /** Custom metadata (optional) */
   metadata?: Record<string, unknown>;
 }
@@ -136,6 +146,11 @@ export interface Tenant {
   name: string;
   slug: string;
   isActive: boolean;
+  /** E.164, e.g. "+14155550123"; null when the customer has no phone on file. Absent from servers before migration 066. */
+  phone?: string | null;
+  description?: string | null;
+  /** ISO 3166-1 alpha-2, upper-case. */
+  countryCode?: string | null;
   metadata?: Record<string, unknown>;
   createdAt: string;
 }
