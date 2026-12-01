@@ -119,8 +119,38 @@ export interface CreateTenantRequest {
   ownerEmail?: string;
   /** Owner's name (optional) */
   ownerName?: string;
+  /**
+   * The customer's phone number, with its country code, e.g. "+14155550123" (optional). Spaces, dashes, dots and
+   * brackets are fine; Crovver stores it as E.164. A customer may have an email, a phone, both or neither. A number
+   * another customer in your organization already has is refused with 409 `PHONE_IN_USE`. Stored only: no SMS is sent.
+   */
+  ownerPhone?: string;
+  /** Free text shown on the customer's page in the Crovver dashboard, up to 2000 characters (optional). */
+  description?: string;
+  /** The customer's country, ISO 3166-1 alpha-2, e.g. "US" (optional; stored upper-case). */
+  countryCode?: string;
   /** Custom metadata (optional) */
   metadata?: Record<string, unknown>;
+}
+
+/**
+ * The customer fields `updateTenant` may change. Send only what changes: an omitted field is left as it is, and
+ * `null` (or `""`) clears one. `name` cannot be cleared.
+ */
+export interface UpdateTenantRequest {
+  name?: string;
+  /** The customer's billing email. Replaces one your team set in the dashboard; used for billing-page sign-in. */
+  email?: string | null;
+  /** With its country code, e.g. "+14155550123". A number another customer in your organization has is refused (409 `PHONE_IN_USE`). */
+  phone?: string | null;
+  /** Up to 2000 characters. */
+  description?: string | null;
+  /** ISO 3166-1 alpha-2, e.g. "US". */
+  countryCode?: string | null;
+}
+
+export interface UpdateTenantResponse {
+  tenant: Tenant;
 }
 
 export interface TenantOwner {
@@ -136,6 +166,13 @@ export interface Tenant {
   name: string;
   slug: string;
   isActive: boolean;
+  /** The customer's billing email, or null. */
+  email?: string | null;
+  /** E.164, e.g. "+14155550123"; null when the customer has no phone on file. Absent from servers before migration 066. */
+  phone?: string | null;
+  description?: string | null;
+  /** ISO 3166-1 alpha-2, upper-case. */
+  countryCode?: string | null;
   metadata?: Record<string, unknown>;
   createdAt: string;
 }
@@ -983,6 +1020,38 @@ export class CrovverClient {
     return this.withRetry(async () => {
       const response = await this.client.post<CreateTenantResponse>(
         "/api/public/tenants",
+        request
+      );
+      return response.data;
+    });
+  }
+
+  /**
+   * Update a customer you created: its name, email, phone, description or country.
+   *
+   * Send only the fields that change; `null` clears one. Needs a Crovver server with
+   * `PATCH /api/public/tenants/{externalTenantId}`.
+   *
+   * @param externalTenantId - Your id for the customer, as passed to `createTenant`
+   * @param request - The fields to change
+   * @returns The customer as it is after the update
+   * @throws {CrovverError} 404 `TENANT_NOT_FOUND`, 409 `PHONE_IN_USE`, 400 `VALIDATION_ERROR`
+   *
+   * @example
+   * ```typescript
+   * const { tenant } = await crovver.updateTenant('merchant_042', {
+   *   phone: '+14155550123',
+   *   email: 'owner@cornerstamps.example',
+   * });
+   * ```
+   */
+  async updateTenant(
+    externalTenantId: string,
+    request: UpdateTenantRequest
+  ): Promise<UpdateTenantResponse> {
+    return this.withRetry(async () => {
+      const response = await this.client.patch<UpdateTenantResponse>(
+        `/api/public/tenants/${encodeURIComponent(externalTenantId)}`,
         request
       );
       return response.data;
