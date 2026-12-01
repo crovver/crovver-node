@@ -97,6 +97,17 @@ console.log("Tenant ID:", result.tenant.id);
 
 Omit `externalTenantId` for an individual (D2C) customer: the tenant is then keyed on `externalUserId`.
 
+#### `updateTenant`
+
+```typescript
+const { tenant } = await crovver.updateTenant("company-123", {
+  phone: "+14155550123",
+  email: "billing@acme.com",
+});
+```
+
+Send only the fields that change: `name`, `email`, `phone`, `description`, `countryCode`. An omitted field is left as it is, and `null` clears one. An email set here replaces one your team set in the dashboard. Errors: `404 TENANT_NOT_FOUND`, `409 PHONE_IN_USE`, `400 VALIDATION_ERROR`.
+
 #### `getTenant`
 
 ```typescript

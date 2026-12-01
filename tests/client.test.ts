@@ -9,6 +9,7 @@ function mockInstance(responseData: unknown, status = 200) {
   const instance = {
     post: jest.fn().mockResolvedValue({ data: responseData, status }),
     get:  jest.fn().mockResolvedValue({ data: responseData, status }),
+    patch: jest.fn().mockResolvedValue({ data: responseData, status }),
     interceptors: {
       request:  { use: jest.fn() },
       response: { use: jest.fn() },
@@ -131,6 +132,19 @@ describe("CrovverClient", () => {
         countryCode: "us",
       });
       expect(result.tenant).toMatchObject({ phone: "+14155550123", description: "Wholesale", countryCode: "US" });
+    });
+  });
+
+  describe("updateTenant", () => {
+    it("PATCHes only the given fields to the customer's own id, URL-encoded, and returns the tenant", async () => {
+      const tenant = { id: "t-1", externalTenantId: "shop/42", email: null, phone: "+14155550123" };
+      const http = mockInstance({ tenant });
+      const client = new CrovverClient({ apiKey: "sk_test" });
+
+      const result = await client.updateTenant("shop/42", { phone: "+14155550123", email: null });
+
+      expect(http.patch).toHaveBeenCalledWith("/api/public/tenants/shop%2F42", { phone: "+14155550123", email: null });
+      expect(result.tenant).toEqual(tenant);
     });
   });
 
